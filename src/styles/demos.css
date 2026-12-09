@@ -26,10 +26,14 @@
 
 #wan-timeline { width: 100%; height: 290px; display: block; border-radius: 10px; }
 .wan-log {
-  margin-top: 10px; height: 140px; overflow: hidden;
+  margin-top: 10px; height: 140px;
+  overflow-y: auto; overscroll-behavior: contain;
+  scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent;
   font-family: var(--mono); font-size: 11px; line-height: 1.9; color: #93a1b6;
   border-top: 1px dashed var(--line); padding-top: 8px;
 }
+.wan-log::-webkit-scrollbar { width: 6px; }
+.wan-log::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 3px; }
 .wan-log div { opacity: 0; animation: logIn 0.35s forwards; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .wan-log .t { color: var(--dim); }
 .wan-log .ok { color: var(--accent); }
@@ -69,19 +73,19 @@
   box-shadow: 0 0 18px -6px rgba(216, 161, 95, 0.6);
 }
 .loop-log {
-  min-height: 176px; font-family: var(--mono); font-size: 11.5px; line-height: 2.05;
+  /* 固定高度 + 内部滚动：场景切换、行数变化都不改变整页高度 */
+  height: 208px; overflow-y: auto; overscroll-behavior: contain;
+  scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent;
+  font-family: var(--mono); font-size: 11.5px; line-height: 2.05;
   color: #93a1b6; border-top: 1px dashed var(--line); padding-top: 10px;
 }
+.loop-log::-webkit-scrollbar { width: 6px; }
+.loop-log::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 3px; }
 .loop-line { opacity: 0; transform: translateY(4px); transition: opacity 0.35s, transform 0.35s; }
 .loop-line.show { opacity: 1; transform: none; }
 .loop-line .t { color: var(--dim); margin-right: 12px; }
 .loop-line.ok { color: var(--accent); }
 .loop-line.warn { color: var(--accent); }
-
-.tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
-.shot-wrap { border-radius: 12px; overflow: hidden; border: 1px solid var(--line); background: #0a0d14; }
-.shot-wrap img { width: 100%; display: block; }
-.shot-cap { margin-top: 10px; font-size: 12.5px; color: var(--muted); }
 
 .query-demo { margin-top: 18px; display: grid; gap: 12px; }
 .query-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }

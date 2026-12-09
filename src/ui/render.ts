@@ -17,13 +17,34 @@ export function renderProjects(container: HTMLElement): void {
   container.innerHTML = PROJECTS.map(projectRow).join("");
 }
 
+function linksMarkup(p: Project): string {
+  const links = p.links ?? [];
+  if (!links.length && !p.linksNote) return "";
+
+  const items = links
+    .map(
+      (l) => `<a class="case-link ${l.kind ?? ""}" href="${l.href}" target="_blank" rel="noreferrer">
+        <span>${l.label}</span><i aria-hidden="true">↗</i>
+      </a>`
+    )
+    .join("");
+
+  const note = p.linksNote ? `<span class="case-link-note mono">${p.linksNote}</span>` : "";
+
+  // 只有说明没有按钮时（私有项目），收紧间距，不撑出一个空行
+  return `<div class="case-links${links.length ? "" : " only-note"}">${items}${note}</div>`;
+}
+
 export function renderCaseShell(p: Project): string {
   const idx = PROJECTS.findIndex((x) => x.id === p.id);
   const prev = PROJECTS[(idx - 1 + PROJECTS.length) % PROJECTS.length];
   const next = PROJECTS[(idx + 1) % PROJECTS.length];
   const hasNotes = !!p.notes?.length;
+  const hasGallery = !!p.gallery?.length;
   const n = (i: number) => String(i).padStart(2, "0");
-  const statsNo = hasNotes ? 4 : 3;
+
+  // 小节编号按实际渲染顺序递增，避免插减小节后编号错位
+  let step = 0;
 
   return `<div class="case-shell">
     <div class="case-top">
@@ -38,6 +59,7 @@ export function renderCaseShell(p: Project): string {
       <div class="case-tags">${p.tags
         .map((t) => `<span class="tag ${t.cls ?? ""}">${t.text}</span>`)
         .join("")}</div>
+      ${linksMarkup(p)}
       <dl class="case-meta">${p.meta
         .map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`)
         .join("")}</dl>
@@ -48,7 +70,7 @@ export function renderCaseShell(p: Project): string {
     </div>
 
     <section class="case-section">
-      <h2><span>${n(1)}</span>亮点</h2>
+      <h2><span>${n(++step)}</span>亮点</h2>
       <div class="hl-grid">${p.highlights
         .map(
           (h) => `<div class="panel">
@@ -60,15 +82,28 @@ export function renderCaseShell(p: Project): string {
         .join("")}</div>
     </section>
 
-    <section class="case-section">
-      <h2><span>${n(2)}</span>演示</h2>
+    ${
+      hasGallery
+        ? `<section class="case-section">
+      <h2><span>${n(++step)}</span>预览 <em class="case-h2-note">${p.gallery!.length} 张界面实录 · 点缩略图切换</em></h2>
+      <div id="gallery-slot"></div>
+    </section>`
+        : ""
+    }
+
+    ${
+      p.demo
+        ? `<section class="case-section">
+      <h2><span>${n(++step)}</span>演示</h2>
       <div id="demo-slot"></div>
-    </section>
+    </section>`
+        : ""
+    }
 
     ${
       hasNotes
         ? `<section class="case-section">
-      <h2><span>${n(3)}</span>${p.notesTitle ?? "补充"}</h2>
+      <h2><span>${n(++step)}</span>${p.notesTitle ?? "补充"}</h2>
       <div class="note-grid">${p.notes!
         .map(
           (x) => `<div class="note">
@@ -82,7 +117,7 @@ export function renderCaseShell(p: Project): string {
     }
 
     <section class="case-section">
-      <h2><span>${n(statsNo)}</span>结果</h2>
+      <h2><span>${n(++step)}</span>结果</h2>
       <div class="stats">${p.stats
         .map((s) => `<div class="stat"><b>${s.v}</b><span>${s.l}</span></div>`)
         .join("")}</div>
@@ -91,7 +126,7 @@ export function renderCaseShell(p: Project): string {
     ${
       p.note
         ? `<section class="case-section">
-      <div class="callout"><span class="ico">◆</span><div><strong>脱敏说明 · </strong>${p.note}</div></div>
+      <div class="callout"><span class="ico">◆</span><div><strong>说明 · </strong>${p.note}</div></div>
     </section>`
         : ""
     }

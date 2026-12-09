@@ -3,3 +3,7 @@ dist
 .DS_Store
 *.local
 .vite
+
+# 原始截图素材（中间文件）：目录结构保留，内容不入库
+/raw/*
+!/raw/README.md

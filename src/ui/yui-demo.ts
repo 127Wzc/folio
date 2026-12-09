@@ -139,6 +139,7 @@ export function mountYuiDemo(root: HTMLElement): void {
   const reset = () => {
     clear();
     log.innerHTML = "";
+    log.scrollTop = 0;
     nodes.forEach((n) => n.classList.remove("on"));
     edges.forEach((e) => e.classList.remove("on"));
     mRound.textContent = "0/6";
@@ -159,7 +160,9 @@ export function mountYuiDemo(root: HTMLElement): void {
     line.innerHTML = `<span class="t">${String(i + 1).padStart(2, "0")}</span><span class="st">${
       step.stage
     }</span>${step.text}`;
+    const follow = log.scrollTop + log.clientHeight >= log.scrollHeight - 28;
     log.appendChild(line);
+    if (follow) log.scrollTop = log.scrollHeight;
     requestAnimationFrame(() => line.classList.add("show"));
   };
 

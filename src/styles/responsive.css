@@ -24,6 +24,14 @@
   .stack-tip { display: none; }
   .case-shell { width: calc(100% - 32px); padding-top: 14px; }
   .case-meta { grid-template-columns: 1fr 1fr; }
+  .case-links { gap: 8px; }
+  .case-link { font-size: 12px; padding: 7px 12px; }
+  .gallery-stage { aspect-ratio: 16 / 9; }
+  .gallery-idx { display: none; }
+  .g-thumb { width: 96px; }
+  .g-thumb img { height: 56px; }
+  .gallery-cap { font-size: 12.5px; }
+  .case-h2-note { display: block; margin: 6px 0 0; }
   #wan-timeline { height: 240px; }
   .fsm { min-width: 560px; }
   .demo-head .demo-note { display: none; }

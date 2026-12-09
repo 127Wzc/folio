@@ -8,8 +8,9 @@
 
 ```bash
 npm install
-npm run dev      # http://localhost:5180
-npm run build    # 类型检查 + 产物到 dist/
+npm run dev          # http://localhost:5180
+npm run shots:check  # 截图引用 / 孤儿 / 尺寸 / 体积校验（build 会自动跑）
+npm run build        # 类型检查 + 截图校验 + 产物到 dist/
 ```
 
 ## 部署
@@ -34,21 +35,79 @@ folio/
 │  ├─ style.css            # 样式入口，只有 @import
 │  ├─ styles/              # tokens / shell / page / projects / case / demos / responsive
 │  ├─ data/
-│  │  ├─ projects.ts       # ★ 作品内容源
+│  │  ├─ projects.ts       # 作品索引：顺序与 projectById
+│  │  ├─ projects/         # ★ 一个项目一个文件，互不混杂
+│  │  │  ├─ yui.ts
+│  │  │  ├─ wan.ts
+│  │  │  └─ imgtag.ts
+│  │  ├─ types.ts          # Project / Link / DemoKey 类型
+│  │  ├─ shots.ts          # 截图路径约定：shot(projectId, shotId)
 │  │  └─ quotes.ts         # 页尾轮播短语
 │  ├─ three/hero.ts        # 首屏粒子与星环
 │  └─ ui/
 │     ├─ render.ts         # 列表与详情模板
-│     ├─ case-overlay.ts   # 案例路由、滚动锁、演示挂载
+│     ├─ case-overlay.ts   # 案例路由、滚动锁、演示与预览图挂载
+│     ├─ gallery.ts        # 预览图浏览器：主图 + 缩略图条 + 说明
 │     └─ *-demo.ts         # 案例内的交互演示
-├─ public/shots/           # 截图：列表缩略图与详情大图共用
+├─ public/shots/           # 成品截图：一个项目一个目录
+│  ├─ yui/                 # 8 张（overview / models / tools / …）
+│  ├─ wan/                 # 1 张（overview）
+│  └─ imgtag/              # 10 张（explore / dashboard / library / …）
+├─ raw/                    # 原始截图（中间文件，内容 gitignore，只留 README）
+├─ scripts/
+│  ├─ build-shots.mjs      # raw/ → public/shots/：宽 1600、JPEG q82
+│  └─ check-shots.mjs      # 引用存在性 / 孤儿文件 / 宽度 / 体积
 ├─ vercel.json / netlify.toml / .nvmrc
 └─ .github/workflows/deploy.yml
 ```
 
+## 截图规范
+
+**成品与素材分开，一个项目一个目录。** 成品进 `public/shots/`，原始 PNG 留在 `raw/`（不入库、不部署）。
+
+```
+raw/<project-id>/<shot-id>.png          # 原始素材（中间文件）
+        ↓  npm run shots:build
+public/shots/<project-id>/<shot-id>.jpg # 成品（宽 1600 / q82）
+```
+
+| 规则 | 说明 |
+| --- | --- |
+| 目录名 | 与 `projects.ts` 的 `id` 一致：`yui` / `wan` / `imgtag` |
+| 文件名 | 语义名，全小写连字符：`overview`、`daily-still`、`permissions`；**不再带项目前缀**（目录已经隔离） |
+| 顺序 | 由 `projects.ts` 里 `gallery` 数组顺序决定，不靠文件名排序，改名不影响展示顺序 |
+| 尺寸 | 宽 1600，高度按比例；单张 ≤ 420KB |
+| 引用 | 只写 `shot("imgtag", "dashboard")`，不手写路径 |
+| 禁止 | 手工往 `public/shots/` 塞文件、往 `public/shots/` 根上放散图、目录里出现 PNG |
+
+两条命令：
+
+```bash
+npm run shots:build            # raw/ 全量压缩；--only imgtag 只做一个项目，--force 重做
+npm run shots:check            # 引用/孤儿/尺寸/体积；build 前置，有错直接挡住构建
+```
+
+`shots:check` 会打印每个项目的截图清单与顺序：
+
+```
+截图清单：
+  yui       8 张  overview · models · tools · actions · permissions · memory · daily-still · rag
+  wan       1 张  overview
+  imgtag   10 张  explore · dashboard · library · detail · upload · tags · subjects · mcp · storage · settings
+```
+
 ## 加一个新作品
 
-只改 `src/data/projects.ts`，往 `PROJECTS` 里 push 一个对象：
+分三步：截图 → 数据 → 校验。
+
+**1. 截图**：原始图丢进 `raw/<project-id>/`，跑压缩，再补引用
+
+```bash
+mkdir -p raw/new-one && cp ~/Desktop/*.png raw/new-one/
+npm run shots:build --only new-one
+```
+
+**2. 数据**：新建 `src/data/projects/<id>.ts`（照抄现有项目改），图片一律用 `shot()`；再到 `src/data/projects.ts` 的 `PROJECTS` 数组里按展示顺序加一行。
 
 ```ts
 {
@@ -59,12 +118,25 @@ folio/
   meta: [["角色", "独立开发"], ["技术", "…"], ["状态", "…"]],
   highlights: [{ k: "KEY", title: "小标题", desc: "两三句技术取舍" }],
   stats: [{ v: "3", l: "说明" }],
-  visual: { src: "shots/xxx.jpg", alt: "…" },   // 截图放 public/shots/
-  demo: "imgtag",                                // 可选，见 src/ui/
+  visual: { src: shot("new-one", "overview"), alt: "…" },
+  gallery: [{ src: shot("new-one", "dashboard"), label: "仪表盘", caption: "这张图在说什么" }],
+  links: [{ label: "GitHub 仓库", href: "https://…", kind: "repo" }],  // kind: repo | live
+  demo: "imgtag",                                                       // 可选，见 src/ui/
 }
 ```
 
+```ts
+// src/data/projects.ts —— 加一行就接入，顺序即展示顺序
+export const PROJECTS: Project[] = [yui, wan, imgtag, newOne];
+```
+
+**3. 校验**：`npm run shots:check`（缺图、孤儿图、宽度、体积一次报全）→ `npm run build`。
+
+其余约定：
+
 - 列表、详情页、上下篇都按数组顺序自动生成，不用动布局和 CSS；
-- 需要交互演示：在 `src/ui/` 加一个 `*-demo.ts`，到 `case-overlay.ts` 的 `DEMOS` 里注册，`demo` 字段填对应 key；
+- `gallery` 有值时详情页多一节「预览」：主图 + 缩略图条，点缩略图或按 ← → 切换，caption 跟随；缩略图条自动滚动到当前项；主图装在固定画框里（桌面 16:10、移动端 16:9，`object-fit: contain` + 同图模糊底衬），不同高度的截图切换时不会推挤下方内容；
+- `links` 渲染成详情页头部的地址按钮（`repo` / `live` 两种配色）；私有项目不填 `links`，用 `linksNote` 写一句「代码私有 · 未公开仓库」；
+- 需要交互演示：在 `src/ui/` 加一个 `*-demo.ts`，到 `case-overlay.ts` 的 `DEMOS` 里注册，`demo` 字段填对应 key（`DemoKey` 在 `types.ts` 登记，`DEMOS` 用 `satisfies` 强制对齐）；没有演示就不填 `demo`，详情页不会渲染「演示」小节；
 - `notesTitle` / `notes` 可选，详情页会多一节技术选型；
-- 私有项目用合成数据的截图，开源项目用真实界面。
+- 截图用真实界面；涉及私有数据时打码，或用合成数据替代；小节编号按实际渲染顺序自动递增，插减小节不用改数字。

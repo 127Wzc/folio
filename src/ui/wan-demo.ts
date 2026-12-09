@@ -107,14 +107,17 @@ export function mountWanDemo(root: HTMLElement): void {
 
   const resetLog = () => {
     logEl.innerHTML = "";
+    logEl.scrollTop = 0;
     cursor = 0;
   };
 
   const pushLog = (html: string) => {
     const div = document.createElement("div");
     div.innerHTML = html;
+    const follow = logEl.scrollTop + logEl.clientHeight >= logEl.scrollHeight - 24;
     logEl.appendChild(div);
     while (logEl.children.length > 7) logEl.removeChild(logEl.firstElementChild!);
+    if (follow) logEl.scrollTop = logEl.scrollHeight;
   };
 
   const logFor = (ev: Ev) => {

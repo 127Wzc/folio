@@ -1,5 +1,7 @@
 import { projectById } from "../data/projects";
+import type { DemoKey } from "../data/types";
 import { renderCaseShell } from "./render";
+import { mountGallery } from "./gallery";
 import { mountWanDemo } from "./wan-demo";
 import { mountImgtagDemo } from "./imgtag-demo";
 import { mountYuiDemo } from "./yui-demo";
@@ -9,7 +11,7 @@ const DEMOS = {
   yui: mountYuiDemo,
   wan: mountWanDemo,
   imgtag: mountImgtagDemo,
-};
+} satisfies Record<DemoKey, (root: HTMLElement) => void>;
 
 let activeId: string | null = null;
 let savedScroll = 0;
@@ -47,7 +49,9 @@ function open(id: string, push = true): void {
 
   requestAnimationFrame(() => {
     const slot = root.querySelector<HTMLElement>("#demo-slot");
-    if (slot) DEMOS[p.demo](slot);
+    if (slot && p.demo) DEMOS[p.demo](slot);
+    const gallery = root.querySelector<HTMLElement>("#gallery-slot");
+    if (gallery && p.gallery?.length) mountGallery(gallery, p.gallery);
     root.setAttribute("tabindex", "-1");
     root.focus({ preventScroll: true });
   });

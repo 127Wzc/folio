@@ -1,32 +1,3 @@
-type Shot = { key: string; label: string; src: string; caption: string };
-
-const SHOTS: Shot[] = [
-  {
-    key: "library",
-    label: "我的图库",
-    src: "shots/my-files.jpg",
-    caption: "分类筛选、内联标签编辑、批量操作 —— 图库是第一入口，标签就地可改。",
-  },
-  {
-    key: "detail",
-    label: "图片详情",
-    src: "shots/image-detail.jpg",
-    caption: "AI 描述、标签来源（AI / 用户）、主体纠正入口，全部落在同一张详情页。",
-  },
-  {
-    key: "search",
-    label: "图片探索",
-    src: "shots/search.jpg",
-    caption: "用一句话检索：文本先转向量，再按余弦相似度召回，支持按标签收窄。",
-  },
-  {
-    key: "tags",
-    label: "标签管理",
-    src: "shots/tags.jpg",
-    caption: "三级标签体系、来源追踪与使用统计，删除被主体引用的标签会被拦截。",
-  },
-];
-
 type Query = { q: string; results: { title: string; tags: string; score: number; hue: number }[] };
 
 const QUERIES: Query[] = [
@@ -60,19 +31,10 @@ export function mountImgtagDemo(root: HTMLElement): void {
   root.innerHTML = `
     <div class="demo">
       <div class="demo-head">
-        <span class="dot"></span>界面实录 · 开源版本
-        <span class="demo-note">截图来自 ImgTag 仓库 docs/screenshots</span>
+        <span class="dot"></span>语义检索 · 召回排序
+        <span class="demo-note">输入一句话，看文本向量如何召回图片</span>
       </div>
       <div class="demo-body">
-        <div class="tabs">
-          ${SHOTS.map(
-            (s, i) =>
-              `<button class="chip ${i === 0 ? "active" : ""}" data-shot="${s.key}">${s.label}</button>`
-          ).join("")}
-        </div>
-        <div class="shot-wrap"><img id="imgtag-shot" src="${SHOTS[0].src}" alt="${SHOTS[0].caption}" /></div>
-        <p class="shot-cap" id="imgtag-cap">${SHOTS[0].caption}</p>
-
         <div class="query-demo">
           <div class="query-row">
             <span class="mono dim" style="align-self:center;margin-right:4px">语义检索</span>
@@ -87,21 +49,7 @@ export function mountImgtagDemo(root: HTMLElement): void {
       </div>
     </div>`;
 
-  const img = root.querySelector<HTMLImageElement>("#imgtag-shot")!;
-  const cap = root.querySelector<HTMLElement>("#imgtag-cap")!;
   const results = root.querySelector<HTMLElement>("#imgtag-results")!;
-
-  root.querySelectorAll<HTMLButtonElement>("[data-shot]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const shot = SHOTS.find((s) => s.key === btn.dataset.shot)!;
-      img.src = shot.src;
-      img.alt = shot.caption;
-      cap.textContent = shot.caption;
-      root.querySelectorAll<HTMLButtonElement>("[data-shot]").forEach((b) =>
-        b.classList.toggle("active", b === btn)
-      );
-    });
-  });
 
   const renderQuery = (idx: number) => {
     const q = QUERIES[idx];
