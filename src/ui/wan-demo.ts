@@ -64,7 +64,7 @@ function mmss(compressed: number): string {
   return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
 }
 
-export function mountWanDemo(root: HTMLElement): void {
+export function mountWanDemo(root: HTMLElement): () => void {
   root.innerHTML = `
     <div class="demo">
       <div class="demo-head">
@@ -116,8 +116,9 @@ export function mountWanDemo(root: HTMLElement): void {
     div.innerHTML = html;
     const follow = logEl.scrollTop + logEl.clientHeight >= logEl.scrollHeight - 24;
     logEl.appendChild(div);
-    while (logEl.children.length > 7) logEl.removeChild(logEl.firstElementChild!);
-    if (follow) logEl.scrollTop = logEl.scrollHeight;
+    if (follow && logEl.scrollHeight > logEl.clientHeight) {
+      logEl.scrollTop = logEl.scrollHeight;
+    }
   };
 
   const logFor = (ev: Ev) => {
@@ -295,13 +296,8 @@ export function mountWanDemo(root: HTMLElement): void {
   window.addEventListener("resize", resize);
   raf = requestAnimationFrame(loop);
 
-  // stop drawing when the overlay is removed
-  const observer = new MutationObserver(() => {
-    if (!document.body.contains(canvas)) {
-      cancelAnimationFrame(raf);
-      window.removeEventListener("resize", resize);
-      observer.disconnect();
-    }
-  });
-  observer.observe(document.body, { childList: true, subtree: true });
+  return () => {
+    cancelAnimationFrame(raf);
+    window.removeEventListener("resize", resize);
+  };
 }

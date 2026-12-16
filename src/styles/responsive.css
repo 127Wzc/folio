@@ -30,8 +30,13 @@
   .gallery-idx { display: none; }
   .g-thumb { width: 96px; }
   .g-thumb img { height: 56px; }
-  .gallery-cap { font-size: 12.5px; }
+  .gallery-cap { font-size: 12.5px; min-height: calc(4 * 1.7em + 30px); }
   .case-h2-note { display: block; margin: 6px 0 0; }
+  .arch-stage { min-width: 720px; }
+  .arch-fallback { grid-template-columns: 1fr; }
+  .arch-hud { padding: 0 12px; }
+  .arch figcaption { padding: 10px 12px 0; font-size: 12.5px; }
+  .arch-constraints { padding: 10px 12px 14px; gap: 6px 14px; }
   #wan-timeline { height: 240px; }
   .fsm { min-width: 560px; }
   .demo-head .demo-note { display: none; }

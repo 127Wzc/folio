@@ -10,7 +10,8 @@
 npm install
 npm run dev          # http://localhost:5180
 npm run shots:check  # 截图引用 / 孤儿 / 尺寸 / 体积校验（build 会自动跑）
-npm run build        # 类型检查 + 截图校验 + 产物到 dist/
+npm run arch:check   # 架构场景校验：越界 / 重叠 / 连线引用 / 约束数量（build 会自动跑）
+npm run build        # 类型检查 + 截图校验 + 架构校验 + 产物到 dist/
 ```
 
 ## 部署
@@ -40,10 +41,17 @@ folio/
 │  │  │  ├─ yui.ts
 │  │  │  ├─ wan.ts
 │  │  │  └─ imgtag.ts
-│  │  ├─ types.ts          # Project / Link / DemoKey 类型
+│  │  ├─ architectures/    # ★ 架构图数据：一个项目一个 Three.js 场景
+│  │  │  ├─ index.ts       # ARCH_SCENES 注册表
+│  │  │  ├─ yui.ts
+│  │  │  ├─ wan.ts
+│  │  │  └─ imgtag.ts
+│  │  ├─ types.ts          # Project / Link / DemoKey / ArchKey 类型
 │  │  ├─ shots.ts          # 截图路径约定：shot(projectId, shotId)
 │  │  └─ quotes.ts         # 页尾轮播短语
-│  ├─ three/hero.ts        # 首屏粒子与星环
+│  ├─ three/
+│  │  ├─ hero.ts           # 首屏粒子与星环
+│  │  └─ architecture.ts   # 架构图 Three.js 渲染器（节点/连线/粒子/悬停）
 │  └─ ui/
 │     ├─ render.ts         # 列表与详情模板
 │     ├─ case-overlay.ts   # 案例路由、滚动锁、演示与预览图挂载
@@ -53,11 +61,14 @@ folio/
 │  ├─ yui/                 # 8 张（overview / models / tools / …）
 │  ├─ wan/                 # 1 张（overview）
 │  └─ imgtag/              # 10 张（explore / dashboard / library / …）
+├─ docs/
+│  └─ adding-a-project.md  # ★ 新作品接入规范：字段清单 / 架构图规范 / 自查清单
 ├─ raw/                    # 原始截图（中间文件，内容 gitignore，只留 README）
 ├─ scripts/
 │  ├─ build-shots.mjs      # raw/ → public/shots/：宽 1600、JPEG q82
-│  └─ check-shots.mjs      # 引用存在性 / 孤儿文件 / 宽度 / 体积
-├─ vercel.json / netlify.toml / .nvmrc
+│  ├─ check-shots.mjs      # 引用存在性 / 孤儿文件 / 宽度 / 体积
+│  └─ check-arch.mjs       # 架构场景校验：字段 / 越界 / 重叠 / 连线 / 约束
+├─ vercel.json / netlify.toml
 └─ .github/workflows/deploy.yml
 ```
 
@@ -98,6 +109,8 @@ npm run shots:check            # 引用/孤儿/尺寸/体积；build 前置，�
 
 ## 加一个新作品
 
+完整信息清单与架构图规范见 [docs/adding-a-project.md](docs/adding-a-project.md)。
+
 分三步：截图 → 数据 → 校验。
 
 **1. 截图**：原始图丢进 `raw/<project-id>/`，跑压缩，再补引用
@@ -107,7 +120,7 @@ mkdir -p raw/new-one && cp ~/Desktop/*.png raw/new-one/
 npm run shots:build --only new-one
 ```
 
-**2. 数据**：新建 `src/data/projects/<id>.ts`（照抄现有项目改），图片一律用 `shot()`；再到 `src/data/projects.ts` 的 `PROJECTS` 数组里按展示顺序加一行。
+**2. 数据**：新建 `src/data/projects/<id>.ts`（照抄现有项目改），图片一律用 `shot()`；架构图在 `src/data/architectures/<id>.ts` 写声明式场景并到 `ARCH_SCENES` 登记；再到 `src/data/projects.ts` 的 `PROJECTS` 数组里按展示顺序加一行。
 
 ```ts
 {
@@ -118,9 +131,10 @@ npm run shots:build --only new-one
   meta: [["角色", "独立开发"], ["技术", "…"], ["状态", "…"]],
   highlights: [{ k: "KEY", title: "小标题", desc: "两三句技术取舍" }],
   stats: [{ v: "3", l: "说明" }],
-  visual: { src: shot("new-one", "overview"), alt: "…" },
+  visual: { src: shot("new-one", "overview"), alt: "…", h: 1000 },  // h：1600 宽下的图片高度，预留首图比例防跳动
   gallery: [{ src: shot("new-one", "dashboard"), label: "仪表盘", caption: "这张图在说什么" }],
   links: [{ label: "GitHub 仓库", href: "https://…", kind: "repo" }],  // kind: repo | live
+  diagram: "imgtag",                                                    // 架构图 key，见 src/data/architectures/
   demo: "imgtag",                                                       // 可选，见 src/ui/
 }
 ```

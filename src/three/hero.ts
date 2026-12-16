@@ -82,6 +82,7 @@ function gauss(): number {
 export function createHeroScene(canvas: HTMLCanvasElement): Disposable {
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const small = window.matchMedia("(max-width: 720px)").matches;
+  const lowPower = small || (navigator.hardwareConcurrency ?? 8) <= 4;
 
   const renderer = new THREE.WebGLRenderer({
     canvas,
@@ -89,7 +90,7 @@ export function createHeroScene(canvas: HTMLCanvasElement): Disposable {
     alpha: true,
     powerPreference: "high-performance",
   });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, small ? 1.5 : 1.8));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lowPower ? 1.5 : 1.8));
   renderer.setClearColor(0x000000, 0);
 
   const scene = new THREE.Scene();
@@ -101,7 +102,7 @@ export function createHeroScene(canvas: HTMLCanvasElement): Disposable {
   scene.add(group);
 
   /* ---------- galaxy particles ---------- */
-  const COUNT = small ? 6000 : 13000;
+  const COUNT = lowPower ? 6000 : 13000;
   const positions = new Float32Array(COUNT * 3);
   const scales = new Float32Array(COUNT);
   const seeds = new Float32Array(COUNT);
@@ -360,11 +361,14 @@ export function createHeroScene(canvas: HTMLCanvasElement): Disposable {
   resize();
   window.addEventListener("resize", resize);
 
-  let visible = true;
+  let visible = !document.hidden && !document.body.classList.contains("locked");
+  let syncRunning = () => {};
   const onVisibility = () => {
-    visible = !document.hidden;
-    if (visible) clock.getDelta();
+    visible = !document.hidden && !document.body.classList.contains("locked");
+    syncRunning();
   };
+  const bodyObserver = new MutationObserver(onVisibility);
+  bodyObserver.observe(document.body, { attributes: true, attributeFilter: ["class"] });
   document.addEventListener("visibilitychange", onVisibility);
 
   const target = new THREE.Vector3(0, 0, 0);
@@ -495,12 +499,22 @@ export function createHeroScene(canvas: HTMLCanvasElement): Disposable {
     renderer.render(scene, camera);
   };
 
+  syncRunning = () => {
+    if (reduced) return;
+    if (visible) {
+      clock.getDelta();
+      renderer.setAnimationLoop(tick);
+    } else {
+      renderer.setAnimationLoop(null);
+    }
+  };
+
   if (reduced) {
     // single static frame
     uniforms.uOpacity.value = 1;
     renderer.render(scene, camera);
   } else {
-    renderer.setAnimationLoop(tick);
+    syncRunning();
   }
 
   return {
@@ -510,6 +524,7 @@ export function createHeroScene(canvas: HTMLCanvasElement): Disposable {
       window.removeEventListener("mousemove", onPointer as EventListener);
       window.removeEventListener("resize", resize);
       document.removeEventListener("visibilitychange", onVisibility);
+      bodyObserver.disconnect();
       geo.dispose();
       coreEdges.geometry.dispose();
       (coreEdges.material as THREE.Material).dispose();

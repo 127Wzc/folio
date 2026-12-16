@@ -53,6 +53,7 @@ export const imgtag: Project = {
   visual: {
     src: shot("imgtag", "explore"),
     alt: "ImgTag 图片探索页面",
+    h: 885,
   },
   gallery: [
     {
@@ -114,6 +115,7 @@ export const imgtag: Project = {
     { label: "GitHub 仓库", href: "https://github.com/127Wzc/ImgTag", kind: "repo" },
     { label: "线上演示", href: "https://imag-tag.559558.xyz/", kind: "live" },
   ],
+  diagram: "imgtag",
   demo: "imgtag",
   note:
     "线上演示是自建实例，数据随时可能被清理；默认管理员账号见仓库 README，建议只浏览、不要上传私人照片。",

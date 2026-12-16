@@ -97,7 +97,7 @@ function fsmMarkup(): string {
   </svg>`;
 }
 
-export function mountYuiDemo(root: HTMLElement): void {
+export function mountYuiDemo(root: HTMLElement): () => void {
   root.innerHTML = `
     <div class="demo">
       <div class="demo-head">
@@ -162,7 +162,9 @@ export function mountYuiDemo(root: HTMLElement): void {
     }</span>${step.text}`;
     const follow = log.scrollTop + log.clientHeight >= log.scrollHeight - 28;
     log.appendChild(line);
-    if (follow) log.scrollTop = log.scrollHeight;
+    if (follow && log.scrollHeight > log.clientHeight) {
+      log.scrollTop = log.scrollHeight;
+    }
     requestAnimationFrame(() => line.classList.add("show"));
   };
 
@@ -187,4 +189,6 @@ export function mountYuiDemo(root: HTMLElement): void {
   });
 
   play();
+
+  return clear;
 }

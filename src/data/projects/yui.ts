@@ -71,6 +71,7 @@ export const yui: Project = {
   visual: {
     src: shot("yui", "overview"),
     alt: "yui-chat Web 管理台首页",
+    h: 1039,
     dim: true,
   },
   gallery: [
@@ -120,6 +121,7 @@ export const yui: Project = {
   links: [
     { label: "GitHub 仓库", href: "https://github.com/127Wzc/yui-chat", kind: "repo" },
   ],
+  diagram: "yui",
   demo: "yui",
   note:
     "仓库公开、管理台不公开：线上实例只给自己用，所以这里没有演示地址；截图取自本地运行实例。",

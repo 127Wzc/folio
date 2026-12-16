@@ -9,7 +9,7 @@ export function mountGallery(root: HTMLElement, shots: Shot[]): void {
   root.innerHTML = `
     <div class="gallery">
       <div class="gallery-stage">
-        <img class="gallery-bg" id="g-bg" src="${shots[0].src}" alt="" aria-hidden="true" />
+        <img class="gallery-bg" id="g-bg" src="${shots[0].src}" alt="" aria-hidden="true" loading="lazy" />
         <img id="g-main" src="${shots[0].src}" alt="${shots[0].label}" loading="lazy" />
         <span class="gallery-idx mono">${pad(0)} / ${String(shots.length).padStart(2, "0")}</span>
       </div>
@@ -32,6 +32,7 @@ export function mountGallery(root: HTMLElement, shots: Shot[]): void {
   const cap = root.querySelector<HTMLElement>("#gallery-cap")!;
   const idx = root.querySelector<HTMLElement>(".gallery-idx")!;
   const thumbs = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-shot]"));
+  const strip = root.querySelector<HTMLElement>(".gallery-strip")!;
   const gallery = root.querySelector<HTMLElement>(".gallery")!;
 
   let cur = 0;
@@ -58,8 +59,15 @@ export function mountGallery(root: HTMLElement, shots: Shot[]): void {
       t.classList.toggle("active", k === n);
       t.setAttribute("aria-selected", String(k === n));
     });
-    // 长缩略图条里让选中项始终可见，键盘切换时同样生效
-    thumbs[n]?.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" });
+    // 只横向滚动缩略图条，避免 scrollIntoView 顺带滚动外层案例层
+    const thumb = thumbs[n];
+    if (thumb) {
+      const sr = strip.getBoundingClientRect();
+      const tr = thumb.getBoundingClientRect();
+      const left =
+        strip.scrollLeft + (tr.left - sr.left) - (strip.clientWidth - thumb.offsetWidth) / 2;
+      strip.scrollTo({ left: Math.max(0, left), behavior: "smooth" });
+    }
     preload(n + 1);
     preload(n - 1);
   };

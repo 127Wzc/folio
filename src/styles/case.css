@@ -4,6 +4,7 @@
 .case-root {
   position: fixed; inset: 0; z-index: 80;
   display: none; overflow-y: auto; overscroll-behavior: contain;
+  scrollbar-gutter: stable; overflow-anchor: none;
   background: #05070b;
 }
 .case-root.open { display: block; animation: fade 0.35s var(--ease); }
@@ -47,7 +48,7 @@
   overflow: hidden;
   background: #101011;
 }
-.case-visual img { width: 100%; display: block; filter: brightness(0.94); }
+.case-visual img { width: 100%; height: auto; display: block; filter: brightness(0.94); }
 
 .case-section { padding: 40px 0 0; }
 .case-section > h2 {
@@ -207,5 +208,73 @@
   padding: 13px 16px 16px;
   border-top: 1px dashed var(--line);
   font-size: 13px; line-height: 1.7; color: var(--muted);
+  min-height: calc(3 * 1.7em + 30px);
 }
 .gallery-cap b { color: var(--ink); font-weight: 500; margin-right: 9px; }
+
+/* ---------- 架构图（Three.js 场景） ---------- */
+.arch {
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0.01));
+}
+.arch-head {
+  display: flex; justify-content: space-between; align-items: baseline;
+  gap: 8px 16px; flex-wrap: wrap; padding: 14px 16px 0;
+}
+.arch-eyebrow, .arch-tags {
+  font-size: 9.5px; letter-spacing: 0.08em; color: var(--dim);
+}
+
+.arch-scroll {
+  overflow-x: auto; overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent;
+}
+.arch-scroll::-webkit-scrollbar { height: 6px; }
+.arch-scroll::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 3px; }
+.arch-stage {
+  position: relative; width: 100%; aspect-ratio: 16 / 9;
+  background: radial-gradient(ellipse at 50% 42%, #11161e 0%, #0a0e14 56%, #080b10 100%);
+}
+.arch-stage canvas { display: block; }
+.arch-stage canvas:focus { outline: none; }
+.arch-stage canvas:focus-visible { outline: 1px solid var(--accent); outline-offset: -2px; }
+.arch-hud {
+  display: flex; align-items: center;
+  height: 30px; padding: 0 16px;
+}
+.arch-hud-text {
+  font-size: 12px; color: var(--ink);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  opacity: 0; transition: opacity 0.2s;
+}
+.arch-hud-text.active { opacity: 1; }
+.arch figcaption {
+  padding: 12px 16px 0;
+  font-size: 13px; line-height: 1.7; color: var(--muted);
+}
+.arch-constraints {
+  display: flex; flex-wrap: wrap; gap: 8px 18px;
+  padding: 12px 16px 16px;
+}
+.arch-constraints li {
+  position: relative; padding-left: 14px;
+  font-size: 12px; line-height: 1.6; color: var(--dim);
+}
+.arch-constraints li::before {
+  content: "◆"; position: absolute; left: 0; top: 0;
+  color: var(--accent); font-size: 8px;
+}
+.arch-fallback {
+  padding: 16px; display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;
+}
+.arch-fallback-node {
+  border: 1px solid var(--line); border-radius: 10px;
+  padding: 12px 14px; display: flex; flex-direction: column; gap: 4px;
+}
+.arch-fallback-node strong { font-size: 13px; font-weight: 500; }
+.arch-fallback-node span { font-size: 11.5px; color: var(--muted); }

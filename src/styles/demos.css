@@ -28,6 +28,7 @@
 .wan-log {
   margin-top: 10px; height: 140px;
   overflow-y: auto; overscroll-behavior: contain;
+  scrollbar-gutter: stable; overflow-anchor: none;
   scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent;
   font-family: var(--mono); font-size: 11px; line-height: 1.9; color: #93a1b6;
   border-top: 1px dashed var(--line); padding-top: 8px;
@@ -75,6 +76,7 @@
 .loop-log {
   /* 固定高度 + 内部滚动：场景切换、行数变化都不改变整页高度 */
   height: 208px; overflow-y: auto; overscroll-behavior: contain;
+  scrollbar-gutter: stable; overflow-anchor: none;
   scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent;
   font-family: var(--mono); font-size: 11.5px; line-height: 2.05;
   color: #93a1b6; border-top: 1px dashed var(--line); padding-top: 10px;

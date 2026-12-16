@@ -27,7 +27,7 @@ const QUERIES: Query[] = [
   },
 ];
 
-export function mountImgtagDemo(root: HTMLElement): void {
+export function mountImgtagDemo(root: HTMLElement): () => void {
   root.innerHTML = `
     <div class="demo">
       <div class="demo-head">
@@ -50,8 +50,15 @@ export function mountImgtagDemo(root: HTMLElement): void {
     </div>`;
 
   const results = root.querySelector<HTMLElement>("#imgtag-results")!;
+  let timers: number[] = [];
+
+  const clearTimers = () => {
+    timers.forEach((t) => clearTimeout(t));
+    timers = [];
+  };
 
   const renderQuery = (idx: number) => {
+    clearTimers();
     const q = QUERIES[idx];
     results.innerHTML = q.results
       .map(
@@ -73,11 +80,13 @@ export function mountImgtagDemo(root: HTMLElement): void {
 
     const rows = Array.from(results.querySelectorAll<HTMLElement>(".result"));
     rows.forEach((row, i) => {
-      setTimeout(() => {
-        row.classList.add("show");
-        const bar = row.querySelector<HTMLElement>(".bar i")!;
-        bar.style.width = `${q.results[i].score * 100}%`;
-      }, 80 + i * 110);
+      timers.push(
+        window.setTimeout(() => {
+          row.classList.add("show");
+          const bar = row.querySelector<HTMLElement>(".bar i")!;
+          bar.style.width = `${q.results[i].score * 100}%`;
+        }, 80 + i * 110)
+      );
     });
   };
 
@@ -91,4 +100,6 @@ export function mountImgtagDemo(root: HTMLElement): void {
   });
 
   renderQuery(0);
+
+  return clearTimers;
 }

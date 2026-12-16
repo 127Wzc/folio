@@ -13,8 +13,8 @@ export const SHOTS_BASE = "shots";
 /** 预览图：一张截图 + 一句说明 */
 export type Shot = { src: string; label: string; caption: string };
 
-/** 首屏/列表缩略图 */
-export type Visual = { src: string; alt: string; dim?: boolean };
+/** 首屏/列表缩略图；h 为 1600 宽下的固有高度，用于详情页首图预留比例 */
+export type Visual = { src: string; alt: string; dim?: boolean; h?: number };
 
 /** 拼出 public 下的截图路径：shot("imgtag", "dashboard") → shots/imgtag/dashboard.jpg */
 export function shot(projectId: string, shotId: string): string {

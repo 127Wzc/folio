@@ -9,15 +9,38 @@ if (list) renderProjects(list);
 /* ---------- background scene ---------- */
 const canvas = document.getElementById("bg") as HTMLCanvasElement | null;
 if (canvas) {
-  // three.js 单独成块，晚于首屏内容加载，避免拖慢卡片渲染
-  import("./three/hero")
-    .then(({ createHeroScene }) => createHeroScene(canvas))
-    .catch((err) => {
-      console.warn("WebGL unavailable, using static background", err);
-      canvas.style.display = "none";
-      document.body.style.background =
-        "radial-gradient(900px 600px at 50% 20%, rgba(216,161,95,0.12), transparent 70%), radial-gradient(700px 500px at 20% 80%, rgba(226,203,164,0.08), transparent 70%), #0a0a0b";
-    });
+  const bootHero = () => {
+    // three.js 单独成块，晚于首屏内容加载，避免拖慢卡片渲染
+    import("./three/hero")
+      .then(({ createHeroScene }) => createHeroScene(canvas))
+      .catch((err) => {
+        console.warn("WebGL unavailable, using static background", err);
+        canvas.style.display = "none";
+        document.body.style.background =
+          "radial-gradient(900px 600px at 50% 20%, rgba(216,161,95,0.12), transparent 70%), radial-gradient(700px 500px at 20% 80%, rgba(226,203,164,0.08), transparent 70%), #0a0a0b";
+      });
+  };
+
+  const startHero = () => {
+    // 直接打开案例深链时首屏被案例层盖住，等案例关闭后再初始化背景
+    if (document.body.classList.contains("locked")) {
+      const obs = new MutationObserver(() => {
+        if (!document.body.classList.contains("locked")) {
+          obs.disconnect();
+          bootHero();
+        }
+      });
+      obs.observe(document.body, { attributes: true, attributeFilter: ["class"] });
+    } else {
+      bootHero();
+    }
+  };
+
+  if (typeof window.requestIdleCallback === "function") {
+    window.requestIdleCallback(startHero, { timeout: 1200 });
+  } else {
+    window.setTimeout(startHero, 120);
+  }
 }
 
 /* ---------- nav + progress ---------- */

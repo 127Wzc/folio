@@ -1,4 +1,5 @@
 import { PROJECTS, type Project } from "../data/projects";
+import { ARCH_SCENES } from "../data/architectures";
 
 function projectRow(p: Project): string {
   return `<li class="project" data-case="${p.id}" tabindex="0" role="button" aria-label="打开案例：${p.title}">
@@ -41,6 +42,7 @@ export function renderCaseShell(p: Project): string {
   const next = PROJECTS[(idx + 1) % PROJECTS.length];
   const hasNotes = !!p.notes?.length;
   const hasGallery = !!p.gallery?.length;
+  const arch = p.diagram ? ARCH_SCENES[p.diagram] : null;
   const n = (i: number) => String(i).padStart(2, "0");
 
   // 小节编号按实际渲染顺序递增，避免插减小节后编号错位
@@ -66,7 +68,7 @@ export function renderCaseShell(p: Project): string {
     </header>
 
     <div class="case-visual">
-      <img src="${p.visual.src}" alt="${p.visual.alt}" />
+      <img src="${p.visual.src}" alt="${p.visual.alt}" width="1600" height="${p.visual.h ?? 1000}" />
     </div>
 
     <section class="case-section">
@@ -81,6 +83,26 @@ export function renderCaseShell(p: Project): string {
         )
         .join("")}</div>
     </section>
+
+    ${
+      arch
+        ? `<section class="case-section">
+      <h2><span>${n(++step)}</span>架构</h2>
+      <figure class="arch">
+        <div class="arch-head">
+          <span class="arch-eyebrow mono">${arch.eyebrow}</span>
+          <span class="arch-tags mono">${arch.tags.join(" · ")}</span>
+        </div>
+        <div class="arch-scroll">
+          <div class="arch-stage" id="arch-slot"></div>
+        </div>
+        <div class="arch-hud"><span class="arch-hud-text" id="arch-hud-text"></span></div>
+        <figcaption>${arch.caption}</figcaption>
+        <ul class="arch-constraints">${arch.constraints.map((c) => `<li>${c}</li>`).join("")}</ul>
+      </figure>
+    </section>`
+        : ""
+    }
 
     ${
       hasGallery

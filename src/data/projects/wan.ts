@@ -67,8 +67,10 @@ export const wan: Project = {
   visual: {
     src: shot("wan", "overview"),
     alt: "采集与任务编排系统 · 任务总览（脱敏）",
+    h: 886,
     dim: true,
   },
+  diagram: "wan",
   demo: "wan",
   note:
     "私有项目，展示版不连接任何真实目标：站点、域名、接口、令牌、商品与订单全部替换为合成数据，演示只播预置任务的时间轴与日志。",

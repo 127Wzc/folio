@@ -5,10 +5,11 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && node scripts/check-shots.mjs && vite build",
+    "build": "tsc --noEmit && node scripts/check-shots.mjs && node scripts/check-arch.mjs && vite build",
     "preview": "vite preview",
     "shots:build": "node scripts/build-shots.mjs",
-    "shots:check": "node scripts/check-shots.mjs"
+    "shots:check": "node scripts/check-shots.mjs",
+    "arch:check": "node scripts/check-arch.mjs"
   },
   "dependencies": {
     "three": "^0.171.0"
