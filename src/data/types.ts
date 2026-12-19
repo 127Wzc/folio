@@ -1,7 +1,7 @@
 // 作品数据结构：所有项目文件共享这一份类型，聚合逻辑在 projects.ts。
-import type { Shot, Visual } from "./shots";
+import type { GalleryItem, Shot, Visual } from "./shots";
 
-export type { Shot, Visual };
+export type { Clip, GalleryItem, Shot, Visual } from "./shots";
 
 /** 交互演示的 key：新增演示时在这里登记，case-overlay 的 DEMOS 会强制对齐 */
 export type DemoKey = "yui" | "wan" | "imgtag";
@@ -27,7 +27,7 @@ export type Project = {
   notesTitle?: string;
   notes?: { title: string; desc: string }[];
   visual: Visual;
-  gallery?: Shot[];
+  gallery?: GalleryItem[];
   links?: Link[];
   linksNote?: string;
   /** 可选：架构图 key，详情页会挂载对应的 Three.js 架构场景 */

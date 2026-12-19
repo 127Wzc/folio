@@ -9,7 +9,7 @@ import { wan } from "./projects/wan";
 import { imgtag } from "./projects/imgtag";
 import type { Project } from "./types";
 
-export type { Project, Link, Shot, Visual } from "./types";
+export type { Project, Link, Shot, Clip, GalleryItem, Visual } from "./types";
 
 /** 顺序即展示顺序：列表、详情页上下篇、编号都按这里来 */
 export const PROJECTS: Project[] = [yui, wan, imgtag];

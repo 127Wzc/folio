@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "shots:build": "node scripts/build-shots.mjs",
     "shots:check": "node scripts/check-shots.mjs",
+    "videos:build": "node scripts/build-videos.mjs",
     "arch:check": "node scripts/check-arch.mjs"
   },
   "dependencies": {

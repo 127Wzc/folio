@@ -24,7 +24,7 @@ npm run build        # 类型检查 + 截图校验 + 架构校验 + 产物到 di
 [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/127Wzc/folio&project-name=warden-cusp-folio&repository-name=folio)
 [![Deploy to Netlify](https://www.netlify.com/img/deploy/button.svg)](https://app.netlify.com/start/deploy?repository=https://github.com/127Wzc/folio)
 
-缓存头三处一致：`/assets/*` 一年 `immutable`（文件名带 hash）、`/shots/*` 一周、`/index.html` 不缓存。
+缓存头三处一致：`/assets/*` 一年 `immutable`（文件名带 hash）、`/shots/*` 与 `/videos/*` 一周、`/index.html` 不缓存。
 
 ## 文件结构
 
@@ -47,7 +47,7 @@ folio/
 │  │  │  ├─ wan.ts
 │  │  │  └─ imgtag.ts
 │  │  ├─ types.ts          # Project / Link / DemoKey / ArchKey 类型
-│  │  ├─ shots.ts          # 截图路径约定：shot(projectId, shotId)
+│  │  ├─ shots.ts          # 预览素材约定：shot() / video() / videoPoster()
 │  │  └─ quotes.ts         # 页尾轮播短语
 │  ├─ three/
 │  │  ├─ hero.ts           # 首屏粒子与星环
@@ -61,25 +61,33 @@ folio/
 │  ├─ yui/                 # 8 张（overview / models / tools / …）
 │  ├─ wan/                 # 1 张（overview）
 │  └─ imgtag/              # 10 张（explore / dashboard / library / …）
+├─ public/videos/          # 成品视频 + 封面：一个项目一个目录
+│  └─ yui/                 # demo.mp4 + demo.jpg
 ├─ docs/
 │  └─ adding-a-project.md  # ★ 新作品接入规范：字段清单 / 架构图规范 / 自查清单
 ├─ raw/                    # 原始截图（中间文件，内容 gitignore，只留 README）
 ├─ scripts/
 │  ├─ build-shots.mjs      # raw/ → public/shots/：宽 1600、JPEG q82
-│  ├─ check-shots.mjs      # 引用存在性 / 孤儿文件 / 宽度 / 体积
+│  ├─ build-videos.mjs     # raw/videos/ → public/videos/：H.264 + faststart + 封面
+│  ├─ check-shots.mjs      # 图片/视频引用存在性 / 孤儿文件 / 宽度 / 体积
 │  └─ check-arch.mjs       # 架构场景校验：字段 / 越界 / 重叠 / 连线 / 约束
 ├─ vercel.json / netlify.toml
 └─ .github/workflows/deploy.yml
 ```
 
-## 截图规范
+## 截图与视频规范
 
-**成品与素材分开，一个项目一个目录。** 成品进 `public/shots/`，原始 PNG 留在 `raw/`（不入库、不部署）。
+**成品与素材分开，一个项目一个目录。** 成品进 `public/shots/`、`public/videos/`，原始素材留在 `raw/`（不入库、不部署）。
 
 ```
-raw/<project-id>/<shot-id>.png          # 原始素材（中间文件）
+raw/<project-id>/<shot-id>.png            # 原始截图（中间文件）
         ↓  npm run shots:build
-public/shots/<project-id>/<shot-id>.jpg # 成品（宽 1600 / q82）
+public/shots/<project-id>/<shot-id>.jpg   # 成品（宽 1600 / q82）
+
+raw/videos/<project-id>/<video-id>.mp4    # 原始视频（中间文件）
+        ↓  npm run videos:build
+public/videos/<project-id>/<video-id>.mp4 # 网页视频（H.264 / ≤1920 / ≤30fps / CRF 25 / faststart）
+public/videos/<project-id>/<video-id>.jpg # 封面（宽 1600 / JPEG）
 ```
 
 | 规则 | 说明 |
@@ -90,12 +98,16 @@ public/shots/<project-id>/<shot-id>.jpg # 成品（宽 1600 / q82）
 | 尺寸 | 宽 1600，高度按比例；单张 ≤ 420KB |
 | 引用 | 只写 `shot("imgtag", "dashboard")`，不手写路径 |
 | 禁止 | 手工往 `public/shots/` 塞文件、往 `public/shots/` 根上放散图、目录里出现 PNG |
+| 视频 | `public/videos/<project-id>/<video-id>.mp4` + 同名 `.jpg` 封面；≤ 30MB；保留章节元数据 |
+| 视频引用 | `video("yui", "demo")` + `videoPoster("yui", "demo")`，在 `gallery` 里写 `kind: "video"` 条目 |
+| 画廊混排 | `gallery` 数组可同时放截图与视频，顺序即展示顺序；视频与截图共用主画框、缩略图条和 ← → 切换 |
 
 两条命令：
 
 ```bash
 npm run shots:build            # raw/ 全量压缩；--only imgtag 只做一个项目，--force 重做
-npm run shots:check            # 引用/孤儿/尺寸/体积；build 前置，有错直接挡住构建
+npm run videos:build           # raw/videos/ 全量压制；--only yui、--poster <秒>、--force
+npm run shots:check            # 图片/视频引用、孤儿、尺寸、体积；build 前置，有错直接挡住构建
 ```
 
 `shots:check` 会打印每个项目的截图清单与顺序：
@@ -105,6 +117,9 @@ npm run shots:check            # 引用/孤儿/尺寸/体积；build 前置，�
   yui       8 张  overview · models · tools · actions · permissions · memory · daily-still · rag
   wan       1 张  overview
   imgtag   10 张  explore · dashboard · library · detail · upload · tags · subjects · mcp · storage · settings
+
+视频清单：
+  yui       1 段  demo
 ```
 
 ## 加一个新作品
@@ -113,11 +128,14 @@ npm run shots:check            # 引用/孤儿/尺寸/体积；build 前置，�
 
 分三步：截图 → 数据 → 校验。
 
-**1. 截图**：原始图丢进 `raw/<project-id>/`，跑压缩，再补引用
+**1. 截图 / 视频**：原始图丢进 `raw/<project-id>/`、原始视频丢进 `raw/videos/<project-id>/`，跑流水线，再补引用
 
 ```bash
 mkdir -p raw/new-one && cp ~/Desktop/*.png raw/new-one/
 npm run shots:build --only new-one
+
+mkdir -p raw/videos/new-one && cp ~/Desktop/demo.mp4 raw/videos/new-one/
+npm run videos:build --only new-one --poster 2.5
 ```
 
 **2. 数据**：新建 `src/data/projects/<id>.ts`（照抄现有项目改），图片一律用 `shot()`；架构图在 `src/data/architectures/<id>.ts` 写声明式场景并到 `ARCH_SCENES` 登记；再到 `src/data/projects.ts` 的 `PROJECTS` 数组里按展示顺序加一行。
@@ -132,7 +150,10 @@ npm run shots:build --only new-one
   highlights: [{ k: "KEY", title: "小标题", desc: "两三句技术取舍" }],
   stats: [{ v: "3", l: "说明" }],
   visual: { src: shot("new-one", "overview"), alt: "…", h: 1000 },  // h：1600 宽下的图片高度，预留首图比例防跳动
-  gallery: [{ src: shot("new-one", "dashboard"), label: "仪表盘", caption: "这张图在说什么" }],
+  gallery: [
+    { src: shot("new-one", "dashboard"), label: "仪表盘", caption: "这张图在说什么" },
+    { kind: "video", src: video("new-one", "demo"), poster: videoPoster("new-one", "demo"), label: "功能导览", caption: "这段影片讲什么" },
+  ],
   links: [{ label: "GitHub 仓库", href: "https://…", kind: "repo" }],  // kind: repo | live
   diagram: "imgtag",                                                    // 架构图 key，见 src/data/architectures/
   demo: "imgtag",                                                       // 可选，见 src/ui/

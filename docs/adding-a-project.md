@@ -17,7 +17,7 @@
 | | `highlights` | 是 | 3 个技术亮点：`{ k, title, desc }`；`k` 是全大写英文标签，`desc` 写 2–3 句技术取舍，不写口号 |
 | 架构 | `diagram` | 是 | 架构场景 key，对应 `src/data/architectures/<id>.ts`（见第 2 节） |
 | 实证 | `visual` | 是 | 列表缩略图，用 `shot(id, "overview")`；`h` 填 1600 宽下的固有高度，用于详情页首图预留比例、避免加载跳动 |
-| | `gallery` | 建议 | 3–10 张真实界面截图：`{ src, label, caption }`，caption 说清这一页解决什么问题 |
+| | `gallery` | 建议 | 3–10 项真实界面截图或影片：截图 `{ src, label, caption }`；影片 `{ kind: "video", src: video(id, name), poster: videoPoster(id, name), label, caption }`；caption 说清这一页解决什么问题 |
 | | `demo` | 可选 | 交互演示 key，在 `types.ts` 的 `DemoKey` 和 `case-overlay.ts` 的 `DEMOS` 登记 |
 | 取舍 | `notesTitle` / `notes` | 建议 | 2–4 条技术选型或设计取舍：`{ title, desc }`，回答「为什么不是另一种做法」 |
 | 结果 | `stats` | 是 | 3 个可验证数字：`{ v, l }` |
@@ -90,7 +90,7 @@ export const demoArch: ArchScene = {
 
 项目数据与架构场景是仓库内的静态文案，会直接插入详情页的 `innerHTML` 与 Canvas 文本。只接受仓库内维护的内容，不要把这些字段接到外部输入、评论或未转义的接口数据上。
 
-## 3. 截图规范
+## 3. 截图与视频规范
 
 ```bash
 # 原始 PNG 放 raw/<project-id>/，压缩到 public/shots/<project-id>/<shot-id>.jpg
@@ -99,12 +99,24 @@ npm run shots:check
 ```
 
 - 成品宽 1600、JPEG q82、单张 ≤ 420KB；文件名全小写连字符，不带项目前缀；
-- 展示顺序由 `gallery` 数组决定；
+- 展示顺序由 `gallery` 数组决定，截图与视频可混排；
 - 真实界面截图，涉及私有数据打码或用合成数据替代。
+
+视频走同一套约定（`src/ui/gallery.ts` 统一渲染，无需为单个项目写播放器）：
+
+```bash
+# 原始视频放 raw/videos/<project-id>/<video-id>.mp4
+npm run videos:build -- --only <project-id> --poster 2.5
+```
+
+- 产物：`public/videos/<project-id>/<video-id>.mp4`（H.264、≤1920 宽、≤30fps、CRF 25、faststart、保留章节元数据）与同名 `.jpg` 封面（宽 1600）；
+- 数据引用：`video("<project-id>", "<video-id>")` 与 `videoPoster("<project-id>", "<video-id>")`；
+- 单段 ≤ 30MB；切换条目或关闭案例时自动暂停，重新切回保留播放进度；
+- 键盘 ← → 切换条目，焦点在视频内时留给原生播放器做快进 / 快退。
 
 ## 4. 接入步骤
 
-1. **截图**：`raw/<id>/` → `npm run shots:build -- --only <id>`；
+1. **截图 / 视频**：`raw/<id>/` → `npm run shots:build -- --only <id>`；`raw/videos/<id>/` → `npm run videos:build -- --only <id>`；
 2. **架构数据**：写 `src/data/architectures/<id>.ts`，在 `ARCH_SCENES` 和 `ArchKey` 登记；
 3. **作品数据**：新建 `src/data/projects/<id>.ts`，填齐第 1 节字段，图片一律用 `shot()`；
 4. **注册顺序**：在 `src/data/projects.ts` 的 `PROJECTS` 数组里按展示顺序加一行；
@@ -120,4 +132,5 @@ npm run shots:check
 - [ ] 亮点写「技术取舍」，不是功能罗列；`notes` 至少回答一个「为什么不选另一种」
 - [ ] `stats` 的数字能从实现或截图里对上
 - [ ] 私有项目不暴露仓库、域名、令牌、真实商品/订单数据
+- [ ] 视频有同名封面且 ≤ 30MB，`gallery` 中通过 `video()` / `videoPoster()` 引用
 - [ ] `npm run shots:check`、`npm run arch:check` 无错误，`npm run build` 通过

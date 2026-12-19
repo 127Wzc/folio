@@ -42,6 +42,14 @@ export function renderCaseShell(p: Project): string {
   const next = PROJECTS[(idx + 1) % PROJECTS.length];
   const hasNotes = !!p.notes?.length;
   const hasGallery = !!p.gallery?.length;
+  const galleryImages = p.gallery?.filter((g) => g.kind !== "video").length ?? 0;
+  const galleryClips = p.gallery?.filter((g) => g.kind === "video").length ?? 0;
+  const galleryNote = [
+    galleryImages ? `${galleryImages} 张界面实录` : "",
+    galleryClips ? `${galleryClips} 段影片` : "",
+  ]
+    .filter(Boolean)
+    .join(" · ");
   const arch = p.diagram ? ARCH_SCENES[p.diagram] : null;
   const n = (i: number) => String(i).padStart(2, "0");
 
@@ -107,7 +115,7 @@ export function renderCaseShell(p: Project): string {
     ${
       hasGallery
         ? `<section class="case-section">
-      <h2><span>${n(++step)}</span>预览 <em class="case-h2-note">${p.gallery!.length} 张界面实录 · 点缩略图切换</em></h2>
+      <h2><span>${n(++step)}</span>预览 <em class="case-h2-note">${galleryNote} · 点缩略图切换</em></h2>
       <div id="gallery-slot"></div>
     </section>`
         : ""

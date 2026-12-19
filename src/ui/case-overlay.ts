@@ -65,7 +65,10 @@ function open(id: string, push = true): void {
       if (typeof dispose === "function") cleanups.push(dispose);
     }
     const gallery = root.querySelector<HTMLElement>("#gallery-slot");
-    if (gallery && p.gallery?.length) mountGallery(gallery, p.gallery);
+    if (gallery && p.gallery?.length) {
+      const disposeGallery = mountGallery(gallery, p.gallery);
+      if (typeof disposeGallery === "function") cleanups.push(disposeGallery);
+    }
 
     // three.js 单独成块，并且等架构小节接近视口才加载/挂载：
     // 打开案例先看到标题、截图与亮点，不先为画布付出下载、解析和 WebGL 初始化成本
