@@ -74,15 +74,16 @@ export const yui: Project = {
     h: 1039,
     dim: true,
   },
+  film: {
+    kind: "video",
+    src: video("yui", "demo"),
+    poster: videoPoster("yui", "demo"),
+    label: "功能导览影片",
+    duration: "3 分 07 秒",
+    caption:
+      "完整导览：从首页运行状态、模型路由与记忆知识库，到权限、AI 能力，再到群聊实战与架构总览；带章节标记，可拖动进度条按段查看。",
+  },
   gallery: [
-    {
-      kind: "video",
-      src: video("yui", "demo"),
-      poster: videoPoster("yui", "demo"),
-      label: "功能导览影片",
-      caption:
-        "3 分 07 秒完整导览：从首页运行状态、模型路由与记忆知识库，到权限、AI 能力，再到群聊实战与架构总览；带章节标记，可拖动进度条按段查看。",
-    },
     {
       src: shot("yui", "models"),
       label: "模型与回复",

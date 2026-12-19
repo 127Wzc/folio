@@ -99,8 +99,8 @@ public/videos/<project-id>/<video-id>.jpg # 封面（宽 1600 / JPEG）
 | 引用 | 只写 `shot("imgtag", "dashboard")`，不手写路径 |
 | 禁止 | 手工往 `public/shots/` 塞文件、往 `public/shots/` 根上放散图、目录里出现 PNG |
 | 视频 | `public/videos/<project-id>/<video-id>.mp4` + 同名 `.jpg` 封面；≤ 30MB；保留章节元数据 |
-| 视频引用 | `video("yui", "demo")` + `videoPoster("yui", "demo")`，在 `gallery` 里写 `kind: "video"` 条目 |
-| 画廊混排 | `gallery` 数组可同时放截图与视频，顺序即展示顺序；视频与截图共用主画框、缩略图条和 ← → 切换 |
+| 视频引用 | `video("yui", "demo")` + `videoPoster("yui", "demo")`；整段导览放 `film` 字段（首图之后、亮点之前），也可写进 `gallery` 与截图混排 |
+| 画廊混排 | `gallery` 数组可同时放截图与视频，顺序即展示顺序；视频与截图共用主画框、缩略图条和 ← → 切换；播放器组件统一在 `src/ui/video.ts` |
 
 两条命令：
 
@@ -150,10 +150,8 @@ npm run videos:build --only new-one --poster 2.5
   highlights: [{ k: "KEY", title: "小标题", desc: "两三句技术取舍" }],
   stats: [{ v: "3", l: "说明" }],
   visual: { src: shot("new-one", "overview"), alt: "…", h: 1000 },  // h：1600 宽下的图片高度，预留首图比例防跳动
-  gallery: [
-    { src: shot("new-one", "dashboard"), label: "仪表盘", caption: "这张图在说什么" },
-    { kind: "video", src: video("new-one", "demo"), poster: videoPoster("new-one", "demo"), label: "功能导览", caption: "这段影片讲什么" },
-  ],
+  film: { kind: "video", src: video("new-one", "demo"), poster: videoPoster("new-one", "demo"), label: "功能导览", duration: "2 分 10 秒", caption: "这段影片讲什么" },
+  gallery: [{ src: shot("new-one", "dashboard"), label: "仪表盘", caption: "这张图在说什么" }],
   links: [{ label: "GitHub 仓库", href: "https://…", kind: "repo" }],  // kind: repo | live
   diagram: "imgtag",                                                    // 架构图 key，见 src/data/architectures/
   demo: "imgtag",                                                       // 可选，见 src/ui/

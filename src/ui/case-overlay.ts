@@ -3,6 +3,7 @@ import { ARCH_SCENES } from "../data/architectures";
 import type { DemoKey } from "../data/types";
 import { renderCaseShell } from "./render";
 import { mountGallery } from "./gallery";
+import { mountFilm } from "./video";
 import { mountWanDemo } from "./wan-demo";
 import { mountImgtagDemo } from "./imgtag-demo";
 import { mountYuiDemo } from "./yui-demo";
@@ -64,6 +65,9 @@ function open(id: string, push = true): void {
       const dispose = DEMOS[p.demo](slot);
       if (typeof dispose === "function") cleanups.push(dispose);
     }
+    const film = root.querySelector<HTMLElement>("#film-slot");
+    if (film && p.film) cleanups.push(mountFilm(film, p.film));
+
     const gallery = root.querySelector<HTMLElement>("#gallery-slot");
     if (gallery && p.gallery?.length) {
       const disposeGallery = mountGallery(gallery, p.gallery);

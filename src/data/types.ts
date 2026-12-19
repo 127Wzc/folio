@@ -1,5 +1,5 @@
 // 作品数据结构：所有项目文件共享这一份类型，聚合逻辑在 projects.ts。
-import type { GalleryItem, Shot, Visual } from "./shots";
+import type { Clip, GalleryItem, Visual } from "./shots";
 
 export type { Clip, GalleryItem, Shot, Visual } from "./shots";
 
@@ -27,6 +27,8 @@ export type Project = {
   notesTitle?: string;
   notes?: { title: string; desc: string }[];
   visual: Visual;
+  /** 可选：项目导览影片，渲染在首图之后、亮点之前 */
+  film?: Clip;
   gallery?: GalleryItem[];
   links?: Link[];
   linksNote?: string;

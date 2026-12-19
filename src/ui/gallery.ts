@@ -1,4 +1,5 @@
 import type { GalleryItem } from "../data/projects";
+import { createVideoElement } from "./video";
 
 const pad = (i: number) => String(i + 1).padStart(2, "0");
 const isClip = (item: GalleryItem): item is Extract<GalleryItem, { kind: "video" }> =>
@@ -58,17 +59,8 @@ export function mountGallery(root: HTMLElement, items: GalleryItem[]): void | ((
     const s = items[i];
     stage.classList.toggle("is-video", isClip(s));
     if (isClip(s)) {
-      const v = document.createElement("video");
+      const v = createVideoElement(s);
       v.id = "g-video";
-      v.controls = true;
-      v.playsInline = true;
-      v.preload = "metadata";
-      v.poster = s.poster;
-      v.setAttribute("aria-label", s.label);
-      const source = document.createElement("source");
-      source.src = s.src;
-      source.type = "video/mp4";
-      v.appendChild(source);
       const saved = positions.get(i);
       if (saved) {
         v.addEventListener(

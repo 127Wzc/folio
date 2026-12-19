@@ -79,6 +79,17 @@ export function renderCaseShell(p: Project): string {
       <img src="${p.visual.src}" alt="${p.visual.alt}" width="1600" height="${p.visual.h ?? 1000}" />
     </div>
 
+    ${
+      p.film
+        ? `<section class="case-section case-film">
+      <h2><span>${n(++step)}</span>${p.film.label} <em class="case-h2-note">${
+              p.film.duration ? `${p.film.duration} · ` : ""
+            }点播放查看完整演示</em></h2>
+      <div id="film-slot"></div>
+    </section>`
+        : ""
+    }
+
     <section class="case-section">
       <h2><span>${n(++step)}</span>亮点</h2>
       <div class="hl-grid">${p.highlights

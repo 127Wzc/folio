@@ -17,7 +17,8 @@
 | | `highlights` | 是 | 3 个技术亮点：`{ k, title, desc }`；`k` 是全大写英文标签，`desc` 写 2–3 句技术取舍，不写口号 |
 | 架构 | `diagram` | 是 | 架构场景 key，对应 `src/data/architectures/<id>.ts`（见第 2 节） |
 | 实证 | `visual` | 是 | 列表缩略图，用 `shot(id, "overview")`；`h` 填 1600 宽下的固有高度，用于详情页首图预留比例、避免加载跳动 |
-| | `gallery` | 建议 | 3–10 项真实界面截图或影片：截图 `{ src, label, caption }`；影片 `{ kind: "video", src: video(id, name), poster: videoPoster(id, name), label, caption }`；caption 说清这一页解决什么问题 |
+| | `film` | 可选 | 项目导览影片：`{ kind: "video", src: video(id, name), poster: videoPoster(id, name), label, duration?, caption }`；渲染在首图之后、亮点之前，适合放完整功能导览 |
+| | `gallery` | 建议 | 3–10 项真实界面截图（也支持影片条目）：截图 `{ src, label, caption }`；影片 `{ kind: "video", src: video(id, name), poster: videoPoster(id, name), label, caption }`；caption 说清这一页解决什么问题 |
 | | `demo` | 可选 | 交互演示 key，在 `types.ts` 的 `DemoKey` 和 `case-overlay.ts` 的 `DEMOS` 登记 |
 | 取舍 | `notesTitle` / `notes` | 建议 | 2–4 条技术选型或设计取舍：`{ title, desc }`，回答「为什么不是另一种做法」 |
 | 结果 | `stats` | 是 | 3 个可验证数字：`{ v, l }` |
@@ -99,7 +100,7 @@ npm run shots:check
 ```
 
 - 成品宽 1600、JPEG q82、单张 ≤ 420KB；文件名全小写连字符，不带项目前缀；
-- 展示顺序由 `gallery` 数组决定，截图与视频可混排；
+- 展示顺序由 `gallery` 数组决定，截图与视频可混排；整段导览影片放 `film` 字段，会作为「导览影片」小节排在首图之后、亮点之前；
 - 真实界面截图，涉及私有数据打码或用合成数据替代。
 
 视频走同一套约定（`src/ui/gallery.ts` 统一渲染，无需为单个项目写播放器）：
@@ -110,7 +111,7 @@ npm run videos:build -- --only <project-id> --poster 2.5
 ```
 
 - 产物：`public/videos/<project-id>/<video-id>.mp4`（H.264、≤1920 宽、≤30fps、CRF 25、faststart、保留章节元数据）与同名 `.jpg` 封面（宽 1600）；
-- 数据引用：`video("<project-id>", "<video-id>")` 与 `videoPoster("<project-id>", "<video-id>")`；
+- 数据引用：`video("<project-id>", "<video-id>")` 与 `videoPoster("<project-id>", "<video-id>")`；`film` 字段与 `gallery` 里的视频条目共用 `src/ui/video.ts` 播放器组件；
 - 单段 ≤ 30MB；切换条目或关闭案例时自动暂停，重新切回保留播放进度；
 - 键盘 ← → 切换条目，焦点在视频内时留给原生播放器做快进 / 快退。
 

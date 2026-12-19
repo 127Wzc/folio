@@ -22,6 +22,8 @@ export type Clip = {
   poster: string;
   label: string;
   caption: string;
+  /** 可选时长文案，如「3 分 07 秒」，用于小节标题与缩略图角标 */
+  duration?: string;
 };
 
 /** 预览画廊条目：截图或影片，顺序由 gallery 数组决定 */
