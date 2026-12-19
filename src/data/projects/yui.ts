@@ -1,4 +1,4 @@
-import { shot, video, videoPoster } from "../shots";
+import { shot, video, videoLocal, videoPoster } from "../shots";
 import type { Project } from "../types";
 
 export const yui: Project = {
@@ -77,6 +77,7 @@ export const yui: Project = {
   film: {
     kind: "video",
     src: video("yui", "demo"),
+    fallback: videoLocal("yui", "demo"),
     poster: videoPoster("yui", "demo"),
     label: "功能导览影片",
     duration: "3 分 07 秒",

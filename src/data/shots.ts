@@ -24,6 +24,8 @@ export type Clip = {
   caption: string;
   /** 可选时长文案，如「3 分 07 秒」，用于小节标题与缩略图角标 */
   duration?: string;
+  /** 可选本地回退地址：CDN 加载失败时由 <video> 自动尝试下一个 source */
+  fallback?: string;
 };
 
 /** 预览画廊条目：截图或影片，顺序由 gallery 数组决定 */
@@ -44,8 +46,19 @@ export function shotFile(projectId: string, shotId: string): string {
 
 export const VIDEOS_BASE = "videos";
 
-/** 拼出 public 下的视频路径：video("yui", "demo") → videos/yui/demo.mp4 */
+/** 构建时注入的视频 CDN 前缀（VITE_VIDEO_CDN，如 https://cdn.example.com/videos）；留空则用站内文件 */
+const VIDEO_CDN = (
+  ((import.meta as { env?: Record<string, string | undefined> }).env?.VITE_VIDEO_CDN ?? "") as string
+).replace(/\/+$/, "");
+
+/** 拼出视频地址：配置了 VITE_VIDEO_CDN 走 CDN，否则回退到 public/videos 下的本地文件 */
 export function video(projectId: string, videoId: string): string {
+  const rel = `${projectId}/${videoId}.mp4`;
+  return VIDEO_CDN ? `${VIDEO_CDN}/${rel}` : `${VIDEOS_BASE}/${rel}`;
+}
+
+/** 拼出站内本地视频路径，用作 CDN 失败时的回退源 */
+export function videoLocal(projectId: string, videoId: string): string {
   return `${VIDEOS_BASE}/${projectId}/${videoId}.mp4`;
 }
 

@@ -19,6 +19,7 @@ npm run build        # 类型检查 + 截图校验 + 架构校验 + 产物到 di
 产物是纯静态的 `dist/`：`base: "./"`，根域和子路径都能放；路由是 hash 模式，不需要 SPA 回退规则。
 
 - **GitHub Pages**：推到 `main` 自动发布（`.github/workflows/deploy.yml`，仓库 Pages 的 Source 选 GitHub Actions）；
+- **视频 CDN**：在仓库 Settings → Secrets and variables → Actions → Variables 里加 `VITE_VIDEO_CDN`（如 `https://cdn.example.com/videos`，目录结构与 `public/videos/` 一致），构建时视频地址自动走 CDN；本地回退文件保留，CDN 不可达时 `<video>` 自动切回站内 mp4；
 - **Vercel / Netlify**：直接导入仓库，`vercel.json`、`netlify.toml` 已写好构建命令与输出目录，不用手填。
 
 [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/127Wzc/folio&project-name=warden-cusp-folio&repository-name=folio)
@@ -99,7 +100,7 @@ public/videos/<project-id>/<video-id>.jpg # 封面（宽 1600 / JPEG）
 | 引用 | 只写 `shot("imgtag", "dashboard")`，不手写路径 |
 | 禁止 | 手工往 `public/shots/` 塞文件、往 `public/shots/` 根上放散图、目录里出现 PNG |
 | 视频 | `public/videos/<project-id>/<video-id>.mp4` + 同名 `.jpg` 封面；≤ 30MB；保留章节元数据 |
-| 视频引用 | `video("yui", "demo")` + `videoPoster("yui", "demo")`；整段导览放 `film` 字段（首图之后、亮点之前），也可写进 `gallery` 与截图混排 |
+| 视频引用 | `video("yui", "demo")` + `videoPoster("yui", "demo")`；整段导览放 `film` 字段（首图之后、亮点之前），也可写进 `gallery` 与截图混排；`VITE_VIDEO_CDN` 配置后 `video()` 自动指向 CDN，`fallback: videoLocal(...)` 保留站内回退 |
 | 画廊混排 | `gallery` 数组可同时放截图与视频，顺序即展示顺序；视频与截图共用主画框、缩略图条和 ← → 切换；播放器组件统一在 `src/ui/video.ts` |
 
 两条命令：

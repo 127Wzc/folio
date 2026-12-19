@@ -112,6 +112,7 @@ npm run videos:build -- --only <project-id> --poster 2.5
 
 - 产物：`public/videos/<project-id>/<video-id>.mp4`（H.264、≤1920 宽、≤30fps、CRF 25、faststart、保留章节元数据）与同名 `.jpg` 封面（宽 1600）；
 - 数据引用：`video("<project-id>", "<video-id>")` 与 `videoPoster("<project-id>", "<video-id>")`；`film` 字段与 `gallery` 里的视频条目共用 `src/ui/video.ts` 播放器组件；
+- 大陆访问加速：设置构建环境变量 `VITE_VIDEO_CDN=https://cdn.example.com/videos`（目录结构与 `public/videos/` 一致），`video()` 会自动拼接 CDN 地址；加 `fallback: videoLocal(id, name)` 可在 CDN 失败时回退站内文件；
 - 单段 ≤ 30MB；切换条目或关闭案例时自动暂停，重新切回保留播放进度；
 - 键盘 ← → 切换条目，焦点在视频内时留给原生播放器做快进 / 快退。
 

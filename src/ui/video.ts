@@ -8,10 +8,15 @@ export function createVideoElement(clip: Clip): HTMLVideoElement {
   v.preload = "metadata";
   v.poster = clip.poster;
   v.setAttribute("aria-label", clip.label);
-  const source = document.createElement("source");
-  source.src = clip.src;
-  source.type = "video/mp4";
-  v.appendChild(source);
+  const addSource = (src: string) => {
+    const source = document.createElement("source");
+    source.src = src;
+    source.type = "video/mp4";
+    v.appendChild(source);
+  };
+  addSource(clip.src);
+  // 主源失败（如 CDN 不可达）时浏览器会继续尝试下一个 source
+  if (clip.fallback && clip.fallback !== clip.src) addSource(clip.fallback);
   return v;
 }
 
@@ -27,8 +32,7 @@ export function mountFilm(root: HTMLElement, clip: Clip): () => void {
   stage.appendChild(video);
   return () => {
     video.pause();
-    video.removeAttribute("src");
-    video.querySelector("source")?.removeAttribute("src");
+    video.querySelectorAll("source").forEach((s) => s.removeAttribute("src"));
     video.load();
   };
 }
